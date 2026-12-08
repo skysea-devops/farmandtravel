@@ -1058,7 +1058,7 @@ function AcademyForm({ video, onDone }: { video: AcademyVideo | null; onDone: ()
         <label className="block text-sm">
           <span className="mb-1 block font-medium text-ink-700">YouTube linki</span>
           <input value={youtube} onChange={(e) => setYoutube(e.target.value)} className={binp} placeholder="https://youtu.be/…" maxLength={300} />
-          {vidId && <img src={`https://i.ytimg.com/vi/${vidId}/hqdefault.jpg`} alt="" className="mt-2 aspect-video w-48 rounded-lg object-cover" />}
+          {vidId && <div className="mt-2 aspect-video w-48 rounded-lg bg-cover bg-center bg-sand-100" style={{ backgroundImage: `url(https://i.ytimg.com/vi/${vidId}/hqdefault.jpg)` }} />}
         </label>
         <label className="block text-sm">
           <span className="mb-1 block font-medium text-ink-700">Başlık</span>
