@@ -66,6 +66,21 @@ export interface BlogCard {
 }
 export interface BlogPost extends BlogCard { body: string }
 
+export interface AcademyVideo {
+  id: string;
+  slug: string;
+  title: string;
+  description: string | null;
+  youtubeId: string;
+  thumb: string;          // YouTube küçük resmi (fallback)
+  cover: string | null;   // özel kapak (varsa thumb yerine)
+  topic: string | null;
+  duration: string | null;
+  presenter: string | null;
+  status: "draft" | "published";
+  date: string;
+}
+
 export interface Profile {
   id: string;
   status: "onboarding" | "profile_complete" | "active" | "suspended";
