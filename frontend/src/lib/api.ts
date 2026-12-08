@@ -229,6 +229,16 @@ export const blog = {
   remove: async (id: string) => { const r = await api.del(`/admin/blog/${id}`); api.invalidate(); return r; },
 };
 
+export const academy = {
+  list: <T>(limit = 40, offset = 0) => api.getCached<T>(`/academy?limit=${limit}&offset=${offset}`, 60_000),
+  detail: <T>(slug: string) => api.get<T>(`/academy/${slug}`),
+  adminList: <T>() => api.get<T>("/admin/academy"),
+  adminDetail: <T>(id: string) => api.get<T>(`/admin/academy/${id}`),
+  create: async <T>(body: unknown) => { const r = await api.post<T>("/admin/academy", body); api.invalidate(); return r; },
+  update: async <T>(id: string, body: unknown) => { const r = await api.patch<T>(`/admin/academy/${id}`, body); api.invalidate(); return r; },
+  remove: async (id: string) => { const r = await api.del(`/admin/academy/${id}`); api.invalidate(); return r; },
+};
+
 export const admin = {
   // Broadcast a message from the official account to all members.
   broadcast: (body: string) => api.post<{ recipients: number }>("/admin/broadcast", { body }),

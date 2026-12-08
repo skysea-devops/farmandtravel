@@ -167,6 +167,8 @@ locals {
     "GET /activities",
     "GET /blog",
     "GET /blog/{slug}",
+    "GET /academy",
+    "GET /academy/{slug}",
     "OPTIONS /{proxy+}",
   ]
 }

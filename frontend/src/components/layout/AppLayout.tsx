@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { NavLink, Link, Outlet, useNavigate, useLocation } from "react-router-dom";
-import { Home, Search, Clapperboard, Handshake, MessageCircle, Bookmark, Bell, User, CreditCard, ScrollText, Settings, Shield, Sprout, Circle, Menu, X, LogOut } from "lucide-react";
+import { Home, Search, Clapperboard, GraduationCap, Handshake, MessageCircle, Bookmark, Bell, User, CreditCard, ScrollText, Settings, Shield, Sprout, Circle, Menu, X, LogOut } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useAuth } from "@/lib/auth";
@@ -28,6 +28,7 @@ export function AppLayout() {
     { to: "/app", label: t("Panel", "Home"), Icon: Home, end: true },
     { to: "/app/kesfet", label: t("Keşfet", "Discover"), Icon: Search },
     { to: "/app/aktiviteler", label: t("Aktiviteler", "Activities"), Icon: Clapperboard },
+    { to: "/app/akademi", label: t("Akademi", "Academy"), Icon: GraduationCap },
     { to: "/app/baglantilar", label: t("Bağlantılar", "Connections"), Icon: Handshake },
     { to: "/app/mesajlar", label: t("Mesajlar", "Messages"), Icon: MessageCircle },
     { to: "/app/kaydedilenler", label: t("Kaydedilenler", "Saved"), Icon: Bookmark },

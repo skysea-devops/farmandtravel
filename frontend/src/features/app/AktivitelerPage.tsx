@@ -57,7 +57,6 @@ function ActivityList() {
   const SECTIONS: { id: Section; label: string }[] = [
     { id: "meetups", label: t("Topluluk Buluşmaları", "Community meetups") },
     { id: "knowledge", label: t("Bilgi Paylaşımı", "Knowledge sharing") },
-    { id: "academy", label: t("Akademi", "Academy") },
     { id: "member", label: t("Üye Etkinlikleri", "Member activities") },
     { id: "announcements", label: t("Duyurular", "Announcements") },
   ];

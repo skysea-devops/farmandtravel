@@ -17,6 +17,7 @@ export function Header() {
     { to: "/hakkimizda", label: t("Biz kimiz", "About") },
     { to: "/kesfet", label: t("Keşfet", "Explore") },
     { to: "/aktiviteler", label: t("Aktiviteler", "Activities") },
+    { to: "/akademi", label: t("Akademi", "Academy") },
     { to: "/blog", label: t("Topluluk Bloğumuz", "Community Blog") },
   ];
 

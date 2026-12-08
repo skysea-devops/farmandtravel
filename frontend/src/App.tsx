@@ -11,6 +11,8 @@ import { ExplorePage } from "@/features/explore/ExplorePage";
 import { ActivitiesPage } from "@/features/activities/ActivitiesPage";
 import { BlogPage } from "@/features/blog/BlogPage";
 import { BlogPostPage } from "@/features/blog/BlogPostPage";
+import { AcademyBrowse } from "@/features/academy/AcademyBrowse";
+import { AcademyWatch } from "@/features/academy/AcademyWatch";
 import { SignUpPage } from "@/features/auth/SignUpPage";
 import { LoginPage } from "@/features/auth/LoginPage";
 import { OnboardingPage } from "@/features/onboarding/OnboardingPage";
@@ -44,6 +46,8 @@ export default function App() {
         <Route path="aktiviteler" element={<ActivitiesPage />} />
         <Route path="blog" element={<BlogPage />} />
         <Route path="blog/:slug" element={<BlogPostPage />} />
+        <Route path="akademi" element={<AcademyBrowse base="/akademi" />} />
+        <Route path="akademi/:slug" element={<AcademyWatch base="/akademi" />} />
         <Route path="kayit" element={<SignUpPage />} />
         <Route path="giris" element={<LoginPage />} />
         <Route path="onboarding" element={<RequireAuth><OnboardingPage /></RequireAuth>} />
@@ -56,6 +60,8 @@ export default function App() {
         <Route path="kesfet" element={<KesfetPage />} />
         <Route path="aktiviteler" element={<AktivitelerPage />} />
         <Route path="aktiviteler/:id" element={<AktivitelerPage />} />
+        <Route path="akademi" element={<AcademyBrowse base="/app/akademi" />} />
+        <Route path="akademi/:slug" element={<AcademyWatch base="/app/akademi" />} />
         <Route path="uye/:id" element={<MemberProfilePage />} />
         <Route path="baglantilar" element={<BaglantilarPage />} />
         <Route path="mesajlar" element={<MesajlarPage />} />

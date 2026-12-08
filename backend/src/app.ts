@@ -15,6 +15,7 @@ import { billingRoutes } from "./modules/billing/routes.js";
 import { activitiesRoutes } from "./modules/activities/routes.js";
 import { reportsRoutes } from "./modules/reports/routes.js";
 import { blogRoutes } from "./modules/blog/routes.js";
+import { academyRoutes } from "./modules/academy/routes.js";
 
 // Allowed web origins. In prod ALLOWED_ORIGINS is set to the real domains; locally
 // it's unset, so we stay permissive (any origin) for dev convenience.
@@ -50,6 +51,7 @@ export function createApp() {
   app.route("/", activitiesRoutes);
   app.route("/", reportsRoutes);
   app.route("/", blogRoutes);
+  app.route("/", academyRoutes);
 
   // Merkezî hata çevirici
   app.onError((err, c) => {
