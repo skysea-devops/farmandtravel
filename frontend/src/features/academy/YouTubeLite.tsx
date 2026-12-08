@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { Play } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { useI18n } from "@/lib/i18n";
 
 // Hafif YouTube gömme: önce kapak + oynat düğmesi; tıklanınca iframe yüklenir.
 // Izgarada ham iframe kalabalığını önler, sayfa hızlı açılır.
 export function YouTubeLite({ id, title, poster, className }: { id: string; title?: string | null; poster?: string | null; className?: string }) {
+  const { lang } = useI18n();
   const [play, setPlay] = useState(false);
   const [src, setSrc] = useState(poster || `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`);
 
@@ -13,7 +15,9 @@ export function YouTubeLite({ id, title, poster, className }: { id: string; titl
       <div className={cn("relative aspect-video overflow-hidden bg-black", className)}>
         <iframe
           className="absolute inset-0 h-full w-full"
-          src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1`}
+          // hl: oynatıcı arayüz dili. cc_lang_pref: altyazı dil tercihi — YouTube'da o dilde
+          // altyazı varsa onu gösterir (yoksa videonun kendi altyazısı kalır).
+          src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&hl=${lang}&cc_lang_pref=${lang}`}
           title={title ?? "video"}
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           allowFullScreen
