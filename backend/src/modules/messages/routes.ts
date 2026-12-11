@@ -182,6 +182,21 @@ messagesRoutes.post("/admin/members/:id/unsuspend", auth, requireAdmin, async (c
   return c.json({ ok: true });
 });
 
+// Admin: üyelik planını elle ayarla. Gumroad ödemesi hesaba bağlanamadığında
+// (farklı e-posta ya da doğrudan ürün linkinden ödeme → webhook eşleşmedi) üyeyi
+// 'active' yapmak için. 'frontier' = ücretsiz öncü üye, 'none' = ödeme bekliyor.
+const planSchema = z.object({ plan: z.enum(["none", "active", "frontier"]) });
+messagesRoutes.post("/admin/members/:id/plan", auth, requireAdmin, async (c) => {
+  const id = c.req.param("id");
+  const { plan } = planSchema.parse(await c.req.json());
+  const r = await query(
+    "UPDATE members SET plan=$2, updated_at=now() WHERE id=$1 AND is_official=false AND status <> 'deleted' RETURNING id",
+    [id, plan],
+  );
+  if (!r.rowCount) return c.json({ error: "not_found" }, 404);
+  return c.json({ ok: true, plan });
+});
+
 // Admin: üye ülke/şehir düzelt — örn. onboarding'de "Diğer" seçmiş bir üyeyi
 // doğru ülkeye çekmek için. Boş string gönderilirse alan null yapılır.
 const locSchema = z.object({

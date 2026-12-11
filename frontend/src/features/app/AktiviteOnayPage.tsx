@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import type { LucideIcon } from "lucide-react";
-import { Users, Flag, Scale, CalendarDays, Megaphone, Inbox, Check, Sprout, MapPin, Eye, Lock, Mail, Ban, RotateCcw, Paperclip, AlertTriangle, ChevronLeft, Newspaper, GraduationCap, Image as ImageIcon } from "lucide-react";
+import { Users, Flag, Scale, CalendarDays, Megaphone, Inbox, Check, Sprout, MapPin, Eye, Lock, Mail, Ban, RotateCcw, Paperclip, AlertTriangle, ChevronLeft, Newspaper, GraduationCap, CreditCard, Image as ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Stars } from "@/components/ui/Stars";
 import { Avatar } from "@/components/ui/Avatar";
@@ -277,6 +277,12 @@ function RosterRow({ m, onAction }: { m: RosterMember; onAction: () => void }) {
     try { await adminApi.unsuspendMember(m.id); onAction(); }
     finally { setBusy(false); }
   }
+  async function setPlan(plan: "active" | "none") {
+    if (plan === "none" && !confirm(`${name} için aktif üyelik kaldırılsın mı? Üyelik özellikleri kilitlenir.`)) return;
+    setBusy(true);
+    try { await adminApi.setPlan(m.id, plan); onAction(); }
+    finally { setBusy(false); }
+  }
   async function sendWarn(e: React.FormEvent) {
     e.preventDefault();
     if (warnBody.trim().length < 1) return;
@@ -342,6 +348,27 @@ function RosterRow({ m, onAction }: { m: RosterMember; onAction: () => void }) {
             <Button size="sm" disabled={busy} onClick={saveLoc}>Kaydet</Button>
             <button type="button" onClick={() => setLocOpen(false)} className="text-xs text-ink-500 hover:underline">Vazgeç</button>
           </div>
+        )}
+      </div>
+
+      {/* Üyelik planı — Gumroad ödemesi hesaba bağlanamadığında elle aktif etmek için. */}
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <span className="inline-flex items-center gap-1.5 text-xs text-ink-500">
+          <CreditCard size={14} strokeWidth={1.75} /> Üyelik:
+          {m.plan === "active" ? <span className="font-semibold text-forest-600">aktif</span>
+            : m.plan === "frontier" ? <span className="font-semibold text-moss-500">öncü (ücretsiz)</span>
+            : <span className="font-semibold text-clay-600">ödeme bekliyor</span>}
+        </span>
+        {m.plan !== "active" && (
+          <Button size="sm" disabled={busy} onClick={() => setPlan("active")}>
+            <Check size={15} strokeWidth={2} /> Üyeliği aktif et
+          </Button>
+        )}
+        {m.plan === "active" && (
+          <button type="button" onClick={() => setPlan("none")} disabled={busy}
+            className="rounded-lg border border-border-strong px-3 py-1.5 text-xs font-medium text-ink-500 transition hover:text-[#8a2f29]">
+            Aktif üyeliği kaldır
+          </button>
         )}
       </div>
 

@@ -68,7 +68,13 @@ billingRoutes.post("/webhooks/gumroad", async (c) => {
   if (!mid) {
     const email = f("email");
     if (email) {
-      const r = await query<{ id: string }>("SELECT id FROM members WHERE lower(contact_email)=lower($1) LIMIT 1", [email]);
+      // Gumroad'daki ödeme e-postasını hem profil e-postası (contact_email) hem de
+      // Cognito giriş e-postası (login_email) ile eşleştir. Çoğu üye ayrı bir iletişim
+      // e-postası girmediğinden, giriş e-postasıyla ödeyenler ancak böyle bağlanır.
+      const r = await query<{ id: string }>(
+        "SELECT id FROM members WHERE lower(contact_email)=lower($1) OR lower(login_email)=lower($1) LIMIT 1",
+        [email],
+      );
       mid = r.rows[0]?.id ?? null;
     }
   }

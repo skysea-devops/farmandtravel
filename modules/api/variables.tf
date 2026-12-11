@@ -91,9 +91,11 @@ variable "bedrock_model_id" {
 }
 
 variable "frontier_cutoff" {
-  description = "ISO date; members joining before it are free 'frontier'."
+  # Geçmiş tarih = ücretsiz "frontier" dönemi kapalı; yeni kayıtlar plan='none'
+  # alır ve abone olmak zorundadır. Promo dönemi açmak için ileri bir tarih ver.
+  description = "ISO date; members joining before it are free 'frontier'. Past date disables the free period."
   type        = string
-  default     = "2027-01-01T00:00:00+03:00"
+  default     = "2020-01-01T00:00:00+03:00"
 }
 
 variable "throttle_rate" {
