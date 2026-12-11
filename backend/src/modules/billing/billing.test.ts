@@ -31,6 +31,16 @@ async function mkMember(plan = "none", email: string | null = null): Promise<str
   return r.rows[0].id;
 }
 
+// contact_email YOK, yalnızca Cognito giriş e-postası (login_email) olan üye —
+// ayrı iletişim e-postası girmemiş, giriş e-postasıyla ödeyen tipik kullanıcı.
+async function mkMemberLoginEmail(loginEmail: string): Promise<string> {
+  const r = await query(
+    "INSERT INTO members (cognito_sub,status,plan,login_email) VALUES ($1,'active','none',$2) RETURNING id",
+    [`${subs}_${seq++}`, loginEmail],
+  );
+  return r.rows[0].id;
+}
+
 function post(fields: Record<string, string>, token = TOKEN) {
   const body = new URLSearchParams(fields).toString();
   return app.request(`/webhooks/gumroad?token=${token}`, {
@@ -160,6 +170,15 @@ describe("gumroad webhook — satış & yenileme", () => {
     const id = await mkMember("none", "match@example.com");
     const subId = `sub_${randomUUID()}`;
     const f = saleFields({ permalink: "uyelik", subId, email: "match@example.com" });
+    delete f["url_params[member_id]"];
+    await post(f);
+    expect(await planOf(id)).toBe("active");
+  });
+
+  it("member_id/sub yoksa giriş e-postasından (login_email) bulur", async () => {
+    const id = await mkMemberLoginEmail("Login.Buyer@Example.com");
+    const subId = `sub_${randomUUID()}`;
+    const f = saleFields({ permalink: "uyelik", subId, email: "login.buyer@example.com" }); // farklı case
     delete f["url_params[member_id]"];
     await post(f);
     expect(await planOf(id)).toBe("active");
