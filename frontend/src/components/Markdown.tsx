@@ -2,7 +2,18 @@ import type { ReactNode } from "react";
 
 // Hafif, bağımlılıksız markdown render — blog gövdesi için. Güvenli (dangerouslySetInnerHTML
 // yok): metin React elemanlarına çevrilir. Desteklenen: # ## ### başlık, **kalın**, *italik*,
-// `kod`, [link](url), ![alt](url) görsel, - / 1. listeler, > alıntı, --- ayraç, paragraf.
+// `kod`, [link](url), ![alt](url) görsel, - / 1. listeler, > alıntı, --- ayraç, | tablo |,
+// paragraf.
+
+// GFM tablo yardımcıları: "| a | b |" satırını hücrelere böler, ayraç satırını tanır.
+function parseRow(l: string): string[] {
+  return l.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((s) => s.trim());
+}
+function isTableSep(l: string): boolean {
+  if (!l.includes("|")) return false;
+  const cells = parseRow(l);
+  return cells.length > 0 && cells.every((x) => /^:?-{1,}:?$/.test(x));
+}
 
 function inline(text: string, keyBase: string): ReactNode[] {
   const out: ReactNode[] = [];
@@ -56,6 +67,26 @@ export function Markdown({ text }: { text: string }) {
       blocks.push(<blockquote key={key++} className="my-4 border-l-4 border-forest-500 bg-offer-bg px-4 py-2 italic text-ink-700">{inline(buf.join(" "), `q${key}`)}</blockquote>);
       continue;
     }
+    // Tablo (GFM): başlık satırı "| a | b |" + ayraç "|---|---|"
+    if (line.trim().startsWith("|") && i + 1 < lines.length && isTableSep(lines[i + 1])) {
+      const headers = parseRow(line);
+      i += 2; // başlık + ayraç tüketildi
+      const rows: string[][] = [];
+      while (i < lines.length && lines[i].trim().startsWith("|") && !isTableSep(lines[i])) { rows.push(parseRow(lines[i])); i++; }
+      blocks.push(
+        <div key={key++} className="my-4 overflow-x-auto">
+          <table className="w-full border-collapse text-[15px]">
+            <thead>
+              <tr>{headers.map((h, j) => <th key={j} className="border border-border bg-sand-100 px-3 py-2 text-left font-semibold text-ink-900">{inline(h, `th${key}-${j}`)}</th>)}</tr>
+            </thead>
+            <tbody>
+              {rows.map((r, ri) => <tr key={ri}>{headers.map((_, j) => <td key={j} className={`border border-border px-3 py-2 align-top ${cls}`}>{inline(r[j] ?? "", `td${key}-${ri}-${j}`)}</td>)}</tr>)}
+            </tbody>
+          </table>
+        </div>,
+      );
+      continue;
+    }
     // Sırasız liste
     if (/^[-*] /.test(line)) {
       const items: string[] = [];
@@ -72,7 +103,7 @@ export function Markdown({ text }: { text: string }) {
     }
     // Paragraf (ardışık metin satırlarını birleştir)
     const buf: string[] = [];
-    while (i < lines.length && lines[i].trim() && !/^(#{1,3} |> |[-*] |\d+\. |---+\s*$|!\[)/.test(lines[i])) { buf.push(lines[i]); i++; }
+    while (i < lines.length && lines[i].trim() && !/^(#{1,3} |> |[-*] |\d+\. |---+\s*$|!\[|\|)/.test(lines[i])) { buf.push(lines[i]); i++; }
     blocks.push(<p key={key++} className={`my-3 ${cls}`}>{inline(buf.join(" "), `p${key}`)}</p>);
     line = ""; // tüketildi
   }
