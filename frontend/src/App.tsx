@@ -30,9 +30,12 @@ import { AktiviteOnayPage } from "@/features/app/AktiviteOnayPage";
 import { AyarlarPage } from "@/features/app/AyarlarPage";
 import { NotFoundPage } from "@/features/misc/NotFoundPage";
 import { RequireAuth } from "@/components/RequireAuth";
+import { SeoHead } from "@/lib/SeoHead";
 
 export default function App() {
   return (
+    <>
+    <SeoHead />
     <Routes>
       {/* Public marketing site */}
       <Route element={<RootLayout />}>
@@ -74,5 +77,6 @@ export default function App() {
         <Route path="ayarlar" element={<AyarlarPage />} />
       </Route>
     </Routes>
+    </>
   );
 }

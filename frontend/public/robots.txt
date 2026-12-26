@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /app/
+Disallow: /giris
+Disallow: /kayit
+Disallow: /onboarding
+
+Sitemap: https://topraklayeniden.com/sitemap.xml
+Sitemap: https://reconnectwithsoil.com/sitemap.xml
