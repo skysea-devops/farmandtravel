@@ -35,7 +35,7 @@ export function ExplorePage() {
   const [dir, setDir] = useState<Dir>("all");
   const [q, setQ] = useState("");
 
-  const [view, setView] = useState<"list" | "map">("list");
+  const [view, setView] = useState<"list" | "map">("map");
   const [sheet, setSheet] = useState(false);
   const [modal, setModal] = useState(false);
   const [myId, setMyId] = useState<string | null>(null);

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Map, Handshake, MessageCircle, Sparkles, Sprout, Lock, Play, Check, ArrowRight, Backpack, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -12,6 +12,10 @@ import { useAuth } from "@/lib/auth";
 import { activities as actApi, api } from "@/lib/api";
 import type { ActivityItem, PublicMember } from "@/lib/types";
 import { BandSlider } from "./BandSlider";
+import { coordsFor } from "@/data/geo";
+import type { MapPin } from "@/features/explore/MembersMap";
+
+const CommunityMap = lazy(() => import("@/features/explore/MembersMap"));
 
 // Community photos for the "life on the farm" slider band.
 const BAND_IMAGES = ["/community/s1.jpg", "/community/s2.jpg", "/community/s3.jpg", "/community/s4.jpg", "/community/s5.jpg", "/community/s6.jpg", "/community/s7.jpg", "/community/s8.jpg", "/community/s9.jpg", "/community/s10.jpg", "/community/s11.jpg", "/community/s12.jpg"];
@@ -57,6 +61,15 @@ export function HomePage() {
     if (top.some(isHost)) return top;
     const host = community.find(isHost);
     return host ? [host, ...community.filter((m) => m.id !== host.id).slice(0, 2)] : top;
+  }, [community]);
+  // Ana sayfa harita önizlemesi için tüm topluluk üyelerinden pin üret (Keşfet ile aynı mantık).
+  const mapPins = useMemo<MapPin[]>(() => {
+    const out: MapPin[] = [];
+    for (const m of community) {
+      const c = coordsFor(m.country, m.city, m.id);
+      if (c) out.push({ id: m.id, name: m.firstName ?? "Üye", city: m.city, category: m.category, lat: c[0], lng: c[1] });
+    }
+    return out;
   }, [community]);
   const catLabel = (c: PublicMember["category"]) =>
     c === "host_active" || c === "host_idle" ? t("Çiftlik / yer sahibi", "Farm / place owner")
@@ -290,6 +303,22 @@ export function HomePage() {
               </Link>
             ))}
           </div>
+
+          {/* Topluluk haritası önizlemesi — tıklayınca Keşfet'e gider */}
+          {mapPins.length > 0 && (
+            <Link
+              to="/kesfet"
+              aria-label={t("Haritada keşfet", "Explore on the map")}
+              className="group relative mt-6 block overflow-hidden rounded-[var(--radius-lg)] border border-border shadow-sm transition hover:border-forest-500 hover:shadow-md"
+            >
+              <Suspense fallback={<div className="h-[300px] animate-pulse bg-sand-100 sm:h-[360px]" />}>
+                <CommunityMap pins={mapPins} preview heightClass="h-[300px] sm:h-[360px]" />
+              </Suspense>
+              <span className="pointer-events-none absolute bottom-3 left-3 z-[600] inline-flex items-center gap-1.5 rounded-full bg-forest-700 px-3.5 py-2 text-[13px] font-semibold text-white shadow-md transition group-hover:bg-forest-600">
+                {t("Haritada keşfet", "Explore on the map")} <ArrowRight className="size-4" />
+              </span>
+            </Link>
+          )}
         </section>
       )}
 
