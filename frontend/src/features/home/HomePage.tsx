@@ -326,14 +326,16 @@ export function HomePage() {
       <section className="container-x pb-14">
         <div className="mb-2 flex items-end justify-between">
           <h2 className="font-display text-3xl font-semibold">{t("Topluluktan son aktiviteler", "Latest from the community")}</h2>
-          <Link to="/app/aktiviteler" className="text-sm font-medium text-forest-600 hover:underline">{t("Tümünü gör →", "See all →")}</Link>
+          <Link to="/aktiviteler" className="text-sm font-medium text-forest-600 hover:underline">{t("Tümünü gör →", "See all →")}</Link>
         </div>
         <p className="mb-8 max-w-xl text-ink-500">{t("Podcast'ler, buluşmalar, paylaşımlar ve duyurular: topluluğun nabzı.", "Podcasts, meetups, posts and announcements: the pulse of the community.")}</p>
           {featured && featured.youtubeId && (
-          <div className="mb-6 overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface md:flex">
-            <div className="aspect-video bg-black md:w-3/5">
-              <iframe className="h-full w-full" src={`https://www.youtube.com/embed/${featured.youtubeId}`} title={featured.title}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
+          <Link to="/aktiviteler" className="group mb-6 block overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface transition hover:border-forest-500 hover:shadow-sm md:flex">
+            <div className="relative aspect-video bg-forest-900 md:w-3/5">
+              <img src={youtubeThumb(featured.youtubeId)} alt="" className="h-full w-full object-cover" />
+              <span className="absolute inset-0 grid place-items-center bg-forest-900/20 transition group-hover:bg-forest-900/10">
+                <span className="grid size-16 place-items-center rounded-full bg-white/92 text-forest-700 shadow-lg transition group-hover:scale-105"><Play className="size-7 translate-x-0.5 fill-current" strokeWidth={1} /></span>
+              </span>
             </div>
             <div className="flex flex-col justify-center gap-2 p-6 md:w-2/5">
               <span className="text-xs font-semibold tracking-wide text-clay-600">{t("Kurucu üyeden", "From the founder")}</span>
@@ -341,11 +343,11 @@ export function HomePage() {
               {featured.desc && <p className="line-clamp-4 text-sm leading-relaxed text-ink-600">{featured.desc}</p>}
               {featured.author && <div className="text-[13px] text-ink-400">{featured.author}</div>}
             </div>
-          </div>
+          </Link>
           )}
         <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
           {homeActivities.map((a) => (
-            <Link key={a.id} to={`/app/aktiviteler/${a.id}`} className="group relative h-[180px] overflow-hidden rounded-xl bg-cover bg-center bg-linear-135 from-moss-300 to-forest-500" style={{ backgroundImage: `url(${a.img})` }}>
+            <Link key={a.id} to="/aktiviteler" className="group relative h-[180px] overflow-hidden rounded-xl bg-cover bg-center bg-linear-135 from-moss-300 to-forest-500" style={{ backgroundImage: `url(${a.img})` }}>
               {a.isVideo && (
                 <span className="absolute inset-0 grid place-items-center bg-forest-900/25 transition group-hover:bg-forest-900/35">
                   <span className="grid size-11 place-items-center rounded-full bg-white/90 text-forest-700 shadow"><Play className="size-5 fill-current" /></span>
