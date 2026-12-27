@@ -20,7 +20,7 @@ function detectApiLang(): string {
 let apiLang = detectApiLang();
 export function setApiLang(l: string) { apiLang = l === "en" ? "en" : "tr"; }
 
-async function req<T>(method: string, path: string, body?: unknown, opts?: { quiet?: boolean }): Promise<T> {
+async function req<T>(method: string, path: string, body?: unknown): Promise<T> {
   const headers: Record<string, string> = { "content-type": "application/json", "x-lang": apiLang };
   const token = await getIdToken();
   if (token) headers["authorization"] = `Bearer ${token}`;
@@ -35,9 +35,7 @@ async function req<T>(method: string, path: string, body?: unknown, opts?: { qui
     const msg = (data && (data.message || data.error)) || `HTTP ${res.status}`;
     // Paywall: a 'membership_required' 403 means the user needs a subscription —
     // send them to the membership page (the billing/profile routes stay accessible).
-    // opts.quiet: public sayfalardan yapılan bilgi amaçlı çağrılar (ör. eligibility)
-    // 403 alsa bile kullanıcıyı abonelik'e YÖNLENDİRMEZ; çağıran lokal olarak ele alır.
-    if (res.status === 403 && data?.error === "membership_required" && !opts?.quiet) {
+    if (res.status === 403 && data?.error === "membership_required") {
       try {
         if (!location.pathname.endsWith("/abonelik")) location.assign("/app/abonelik");
       } catch { /* non-browser context */ }
@@ -98,9 +96,6 @@ const scoped = (p: string) => `${scope}:${apiLang}::${p}`;
 
 export const api = {
   get: <T>(p: string) => req<T>("GET", p),
-  // getQuiet: paywall (403 membership_required) yönlendirmesini tetiklemez — public
-  // sayfalardan yapılan bilgi amaçlı çağrılar için (ör. aktivite eligibility).
-  getQuiet: <T>(p: string) => req<T>("GET", p, undefined, { quiet: true }),
   post: <T>(p: string, b?: unknown) => req<T>("POST", p, b),
   put: <T>(p: string, b?: unknown) => req<T>("PUT", p, b),
   patch: <T>(p: string, b?: unknown) => req<T>("PATCH", p, b),
@@ -213,7 +208,7 @@ export const activities = {
   detail: <T>(id: string) => api.get<T>(`/activities/${id}`),
   join: async <T>(id: string) => { const r = await api.post<T>(`/activities/${id}/join`); api.invalidate(); return r; },
   leave: async <T>(id: string) => { const r = await api.del<T>(`/activities/${id}/join`); api.invalidate(); return r; },
-  eligibility: <T>() => api.getQuiet<T>("/activities/eligibility"),
+  eligibility: <T>() => api.get<T>("/activities/eligibility"),
   submit: async <T>(body: unknown) => { const r = await api.post<T>("/activities", body); api.invalidate(); return r; },
   update: async <T>(id: string, body: unknown) => { const r = await api.patch<T>(`/admin/activities/${id}`, body); api.invalidate(); return r; },
   mine: <T>() => api.get<T>("/activities/mine"),
