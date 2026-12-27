@@ -6,7 +6,7 @@ export type MapCategory = "host_active" | "host_idle" | "volunteer" | "other";
 // gönüllü (turuncu), öğrenen/destekçi (gri).
 export const MAP_COLORS: Record<MapCategory, string> = {
   host_active: "#3a7d44",
-  host_idle: "#dca72c",
+  host_idle: "#7fb069",
   volunteer: "#e0772f",
   other: "#b7b3a6",
 };

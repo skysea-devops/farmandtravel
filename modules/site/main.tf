@@ -136,7 +136,7 @@ resource "aws_cloudfront_response_headers_policy" "security" {
         "script-src 'self'",
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
         "font-src 'self' data: https://fonts.gstatic.com",
-        "img-src 'self' data: blob: https://*.amazonaws.com https://*.tile.openstreetmap.org https://tile.openstreetmap.org https://images.unsplash.com https://img.youtube.com",
+        "img-src 'self' data: blob: https://*.amazonaws.com https://*.tile.openstreetmap.org https://tile.openstreetmap.org https://images.unsplash.com https://img.youtube.com https://i.ytimg.com",
         "connect-src 'self' https://*.amazonaws.com",
         "frame-src https://www.youtube-nocookie.com https://www.youtube.com",
         "object-src 'none'",
