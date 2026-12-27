@@ -1,13 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { youtubeThumb } from "@/data/activities";
-import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { activities as actApi } from "@/lib/api";
 import { Video, Camera, CalendarDays, Megaphone, Circle, MapPin, Play } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { ActivityForm } from "./ActivityForm";
-import type { ActivityItem, ActivityKind, ActivityEligibility } from "@/lib/types";
+import type { ActivityItem, ActivityKind } from "@/lib/types";
 
 function useKindLabel() {
   const { t } = useI18n();
@@ -45,22 +43,18 @@ function langLabel(l: string | null | undefined, lang: string): string | null {
 }
 
 export function ActivitiesPage() {
-  const { user } = useAuth();
   const { t, lang } = useI18n();
   const [items, setItems] = useState<ActivityItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [showAll, setShowAll] = useState(false);
-  const [formOpen, setFormOpen] = useState(false);
-  const [elig, setElig] = useState<ActivityEligibility | null>(null);
 
   const load = () => actApi.list<{ items: ActivityItem[] }>(50).then((r) => setItems(r.items)).catch(() => {}).finally(() => setLoading(false));
   useEffect(() => { load(); }, []);
-  useEffect(() => {
-    if (user) actApi.eligibility<ActivityEligibility>().then(setElig).catch(() => setElig(null));
-  }, [user]);
+  // Public sayfa akademi gibi açık: üyelik-korumalı eligibility'yi ÇAĞIRMAZ (eski haliyle
+  // ücretsiz üyeyi paywall'a yönlendiriyordu). Aktivite paylaşımı /app/aktiviteler'de yapılır.
 
-  // Generic requirement numbers (match backend); use live values when available.
-  const need = elig?.need ?? { connections: 20, rating: 4, reviews: 10 };
+  // Aktivite paylaşım şartları (bilgi amaçlı; paylaşım /app/aktiviteler'de yapılır).
+  const need = { connections: 20, rating: 4, reviews: 10 };
 
   const featured = useMemo(() => items.find((a) => a.pinned && a.youtubeId) ?? null, [items]);
   const rest = useMemo(() => items.filter((a) => a.id !== featured?.id), [items, featured]);
@@ -75,12 +69,7 @@ export function ActivitiesPage() {
             {t("Topluluktan paylaşımlar, online ve yüz yüze buluşmalar, duyurular ve podcast'ler.", "Posts from the community, online and in-person meetups, announcements and podcasts.")}
           </p>
         </div>
-        {user && elig?.canSubmit && (
-          <Button size="sm" onClick={() => setFormOpen((o) => !o)}>{formOpen ? t("Kapat", "Close") : t("＋ Aktivite paylaş", "＋ Share an activity")}</Button>
-        )}
       </div>
-
-      {formOpen && user && elig?.canSubmit && <ActivityForm onDone={() => { setFormOpen(false); load(); }} />}
 
       {loading ? (
         <div className="py-16 text-center text-ink-500">{t("Yükleniyor…", "Loading…")}</div>
