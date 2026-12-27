@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { youtubeThumb } from "@/data/activities";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
@@ -48,7 +47,6 @@ function langLabel(l: string | null | undefined, lang: string): string | null {
 export function ActivitiesPage() {
   const { user } = useAuth();
   const { t, lang } = useI18n();
-  const nav = useNavigate();
   const [items, setItems] = useState<ActivityItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [showAll, setShowAll] = useState(false);
@@ -151,19 +149,30 @@ export function ActivitiesPage() {
 
   function ActivityCard({ a }: { a: ActivityItem }) {
     const kindLabel = useKindLabel();
-    // Üye ise app aktiviteler detayına (linke oradan ulaşır); değilse üye olma davetine.
-    const go = () => nav(user ? `/app/aktiviteler/${a.id}` : "/kayit");
+    const [play, setPlay] = useState(false);
     const when = a.kind === "meeting" ? (a.eventDate ? fmtWhen(a.eventDate, lang) : a.when) : null;
     const lbl = langLabel(a.lang, lang);
+    // Public sayfa kendi içinde: video varsa kartta yerinde oynar, yönlendirme yok.
+    // Herkes (misafir / ücretsiz üye / ücretli) aynı görür.
     return (
-      <div
-        role="button"
-        tabIndex={0}
-        onClick={go}
-        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }}
-        className="cursor-pointer overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface transition hover:border-forest-600 hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-forest-600"
-      >
-        {a.image && <div className="h-44 bg-cover bg-center bg-moss-300" style={{ backgroundImage: `url(${a.image})` }} />}
+      <div className="overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface transition hover:shadow-sm">
+        {a.youtubeId ? (
+          <div className="relative aspect-video bg-forest-900">
+            {play ? (
+              <iframe className="h-full w-full" src={`https://www.youtube-nocookie.com/embed/${a.youtubeId}?autoplay=1`} title={a.title}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
+            ) : (
+              <button onClick={() => setPlay(true)} className="group relative h-full w-full" aria-label={t("Videoyu oynat", "Play video")}>
+                <img src={youtubeThumb(a.youtubeId)} alt="" className="h-full w-full object-cover" />
+                <span className="absolute inset-0 grid place-items-center bg-forest-900/30 transition group-hover:bg-forest-900/40">
+                  <span className="grid size-14 place-items-center rounded-full bg-white/90 text-forest-700 shadow-lg"><Play className="size-6 fill-current" /></span>
+                </span>
+              </button>
+            )}
+          </div>
+        ) : a.image ? (
+          <div className="h-44 bg-cover bg-center bg-moss-300" style={{ backgroundImage: `url(${a.image})` }} />
+        ) : null}
         <div className="p-5">
           <div className="mb-1 flex items-center gap-1 text-xs font-semibold tracking-wide text-clay-600">{(() => { const K = kindLabel[a.kind]; return <><K.Icon className="size-3.5" /> {K.label}</>; })()}</div>
           <h3 className="font-display text-[17px] font-semibold">{a.title}</h3>

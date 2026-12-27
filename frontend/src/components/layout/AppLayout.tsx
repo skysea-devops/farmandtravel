@@ -27,7 +27,7 @@ export function AppLayout() {
   const nav: NavItem[] = [
     { to: "/app", label: t("Panel", "Home"), Icon: Home, end: true },
     { to: "/app/kesfet", label: t("Keşfet", "Discover"), Icon: Search },
-    { to: "/app/aktiviteler", label: t("Aktiviteler", "Activities"), Icon: Clapperboard },
+    { to: "/aktiviteler", label: t("Aktiviteler", "Activities"), Icon: Clapperboard },
     { to: "/app/akademi", label: t("Akademi", "Academy"), Icon: GraduationCap },
     { to: "/app/baglantilar", label: t("Bağlantılar", "Connections"), Icon: Handshake },
     { to: "/app/mesajlar", label: t("Mesajlar", "Messages"), Icon: MessageCircle },
